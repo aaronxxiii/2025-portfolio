@@ -19,17 +19,18 @@ experiences:
       link: https://stateandliberty.com
     title: AI Automation Developer
     body: Full-stack engineer responsible for designing, building, and maintaining
-      the internal technology platform that powers retail operations across 44
-      store locations. Sole developer bridging the gap between business
+      the internal technology platform that powers retail operations across 53
+      stores and still counting. Sole developer bridging the gap between business
       operations and engineering — translating manual, error-prone workflows
       into automated, data-driven systems.
     contributions:
-      - contribution: " Developed a 64-component React library (@state-and-liberty/ui)
+      - contribution: Developed a 76-component React library (@state-and-liberty/ui)
           built on Base UI + shadcn patterns with a navy-first design system
-          tailored for data-dense admin interfaces. Ships via both shadcn
-          registry and   npm package with full CI/CD to GitHub Pages."
+          tailored for data-dense admin interfaces, now adopted across 19
+          internal applications. Ships via both shadcn registry and npm
+          package with full CI/CD to GitHub Pages.
       - contribution: Designed and built an end-to-end RFID inventory reconciliation
-          system automating cycle count processing across 44 retail stores,
+          system automating cycle count processing across 53 retail stores and counting,
           reducing per-store correction time from 30+ minutes to under 10
           seconds.
       - contribution: Architected and built the operations control plane for the n8n
@@ -37,6 +38,12 @@ experiences:
           trigger workflows, review stats and error logs, run manual recounts,
           and handshake with stores on recount decisions,  eliminating their
           dependency on the raw n8n console.
+      - contribution: Built Purge App, a daily recommendation engine and phone-first
+          scanner that pulls slow-moving sizes out of each store and sends
+          them back through the distribution centre to the stores where they
+          sell best. It automatically creates a FedEx return label for every
+          box — replacing manual label creation and hand-entered tracking
+          numbers — with a native iOS and Android client built in Expo.
       - contribution: Engineered resilient error handling across 74 workflow nodes —
           error output branching, failure notifications, idempotent corrections,
           and a reusable execution replay system for recovering failed
@@ -201,6 +208,120 @@ skills:
       - skill_name: Azure Boards
       - skill_name: Jira
 projects:
+  - hidden: false
+    featured: true
+    hideStacks: false
+    image: ../../assets/landscape-placeholder-e1608289113759.png
+    title: Purge App
+    body: >-
+      **Purge App** is an internal retail operations platform for **State &
+      Liberty** that keeps stock where it sells. Sizes that are not moving in
+      one store are pulled out and sent back through the distribution centre
+      to be redistributed to the stores where they sell best. Every day, a recommendation engine — a TypeScript
+      port of a Python reference model, kept in parity by golden test fixtures —
+      rebuilds each store's purge list from fresh catalog, on-hand, sales and
+      threshold data.
+
+
+      Store associates work the list in a phone-first scanner, boxing items as they scan them, while SCM and Ops tune the rules, approve exceptions and monitor activity from the admin pages. When a purge is submitted, **n8n** workflows notify everyone involved so the boxes can be shipped and redistributed.
+
+
+      I integrated **FedEx** end to end: when a store submits a purge, a FedEx return label is created for every box and delivered both as a download in the app and by email, with the tracking number saved automatically. This replaced creating labels by hand in ShipStation and typing in tracking numbers. An hourly sync pulls each box's FedEx delivery status into the admin pages, so Ops can see what is in transit, delivered or stuck without looking anything up.
+
+
+      I also built the native **iOS and Android** app with **Expo**, using a Google sign-in handoff and revocable device tokens.
+    stacks:
+      - stack name: NextJS
+      - stack name: TypeScript
+      - stack name: Drizzle ORM
+      - stack name: PostgreSQL
+      - stack name: Tailwind
+      - stack name: Expo
+      - stack name: React Native
+      - stack name: n8n
+      - stack name: FedEx API
+  - hidden: false
+    featured: true
+    hideStacks: false
+    image: ../../assets/landscape-placeholder-e1608289113759.png
+    title: RFID Cycle Count Dashboard
+    body: >-
+      An internal tool for **State & Liberty** that orchestrates store-level
+      RFID inventory cycle counts, reconciles them against **Brightpearl**, and
+      audits every step of resolving discrepancies between stores and the
+      inventory team. Together with a set of **n8n** workflows, it replaces a
+      manual process that took 15–30 minutes per store every week — API
+      extraction, SKU lookups, spreadsheet updates, email coordination and CSV
+      imports.
+
+
+      Built as an installable web app with offline support and push notifications, plus a "Store View" that lets admins see exactly what a given store sees.
+    stacks:
+      - stack name: NextJS
+      - stack name: TypeScript
+      - stack name: Drizzle ORM
+      - stack name: PostgreSQL
+      - stack name: TanStack Query
+      - stack name: Tailwind
+      - stack name: n8n
+  - hidden: false
+    featured: true
+    hideStacks: false
+    image: ../../assets/landscape-placeholder-e1608289113759.png
+    title: FedEx Label MCP
+    body: >-
+      A **Model Context Protocol** server that lets **Claude** work with State &
+      Liberty's shipping-label app. It exposes eight read-only tools — commodity
+      and HTS code lookups, shipping-contact validation, stuck-shipment triage,
+      a full overview of any request, and schema drift checks — plus a gated
+      write path that creates **FedEx** labels. Labels go to the sandbox by
+      default; production labels require explicit confirmation, and every batch
+      is idempotent and can be previewed with a dry run.
+    stacks:
+      - stack name: Node.js
+      - stack name: MCP
+      - stack name: PostgreSQL
+      - stack name: Zod
+      - stack name: n8n
+      - stack name: Claude
+  - hidden: false
+    featured: true
+    hideStacks: false
+    image: ../../assets/landscape-placeholder-e1608289113759.png
+    title: Wedding Invitation
+    link: https://wedding-invitation-rust-alpha.vercel.app
+    body: >-
+      A personalised wedding invitation site where every guest gets their own
+      private link, and only valid links can view the invitation and RSVP.
+      Guests and RSVPs are stored in **Supabase**, and all the wording, dates,
+      venues and link-preview image are edited in the browser through an
+      embedded **Payload CMS** — no code changes needed. Animated with **GSAP**,
+      with a development-only theme switcher for previewing colour palettes,
+      fonts, headers and layouts.
+    stacks:
+      - stack name: NextJS
+      - stack name: TypeScript
+      - stack name: Supabase
+      - stack name: Payload CMS
+      - stack name: GSAP
+      - stack name: Vercel
+  - hidden: false
+    featured: true
+    hideStacks: false
+    image: ../../assets/landscape-placeholder-e1608289113759.png
+    title: Resumint
+    link: https://resumint-pi.vercel.app
+    body: >-
+      An AI-assisted resume builder. Import an existing PDF resume and an LLM
+      (via **Groq**) parses it into structured sections — header, experience,
+      education, projects, skills, certificates and more — ready to edit
+      section by section, reorder with drag and drop, and export back to PDF.
+    stacks:
+      - stack name: NextJS
+      - stack name: TypeScript
+      - stack name: Groq
+      - stack name: React PDF
+      - stack name: dnd kit
   - hidden: false
     featured: true
     hideStacks: false

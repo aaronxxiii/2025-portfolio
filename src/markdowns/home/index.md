@@ -38,8 +38,9 @@ experiences:
           trigger workflows, review stats and error logs, run manual recounts,
           and handshake with stores on recount decisions,  eliminating their
           dependency on the raw n8n console.
-      - contribution: Built Purge App, a daily recommendation engine and phone-first
-          scanner that pulls slow-moving sizes out of each store and sends
+      - contribution: Built Purge App, with daily n8n workflows that flag slow-moving
+          and non-moving items and build each store's purge list, and a
+          phone-first scanner that pulls those sizes out of each store and sends
           them back through the distribution centre to the stores where they
           sell best. It automatically creates a FedEx return label for every
           box — replacing manual label creation and hand-entered tracking
@@ -217,13 +218,14 @@ projects:
       **Purge App** is an internal retail operations platform for **State &
       Liberty** that keeps stock where it sells. Sizes that are not moving in
       one store are pulled out and sent back through the distribution centre
-      to be redistributed to the stores where they sell best. Every day, a recommendation engine — a TypeScript
-      port of a Python reference model, kept in parity by golden test fixtures —
-      rebuilds each store's purge list from fresh catalog, on-hand, sales and
-      threshold data.
+      to be redistributed to the stores where they sell best. Every day, an **n8n** workflow
+      finds the items in each store that are slow-moving or non-moving (no
+      sales for a set period) and meet the purge conditions, and a
+      recommendation builder, also built in **n8n**, turns them into each
+      store's purge list from fresh catalog, on-hand, sales and threshold data.
 
 
-      Store associates work the list in a phone-first scanner, boxing items as they scan them, while SCM and Ops tune the rules, approve exceptions and monitor activity from the admin pages. When a purge is submitted, **n8n** workflows notify everyone involved so the boxes can be shipped and redistributed.
+      Store associates work the list in a phone-first scanner, boxing items as they scan them, while exceptions are approved and activity is monitored from the admin pages. When a purge is submitted, **n8n** workflows notify everyone involved so the boxes can be shipped and redistributed.
 
 
       I integrated **FedEx** end to end: when a store submits a purge, a FedEx return label is created for every box and delivered both as a download in the app and by email, with the tracking number saved automatically. This replaced creating labels by hand in ShipStation and typing in tracking numbers. An hourly sync pulls each box's FedEx delivery status into the admin pages, so Ops can see what is in transit, delivered or stuck without looking anything up.

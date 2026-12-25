@@ -44,7 +44,7 @@ experiences:
           sell best. It automatically creates a FedEx return label for every
           box — replacing manual label creation and hand-entered tracking
           numbers — with a native iOS and Android client built in Expo.
-      - contribution: Engineered resilient error handling across 74 workflow nodes —
+      - contribution: Engineered resilient error handling across n8n workflows —
           error output branching, failure notifications, idempotent corrections,
           and a reusable execution replay system for recovering failed
           mid-pipeline runs.

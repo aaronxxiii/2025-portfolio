@@ -268,47 +268,6 @@ projects:
     featured: true
     hideStacks: false
     image: ../../assets/landscape-placeholder-e1608289113759.png
-    title: FedEx Label MCP
-    body: >-
-      A **Model Context Protocol** server that lets **Claude** work with State &
-      Liberty's shipping-label app. It exposes eight read-only tools — commodity
-      and HTS code lookups, shipping-contact validation, stuck-shipment triage,
-      a full overview of any request, and schema drift checks — plus a gated
-      write path that creates **FedEx** labels. Labels go to the sandbox by
-      default; production labels require explicit confirmation, and every batch
-      is idempotent and can be previewed with a dry run.
-    stacks:
-      - stack name: Node.js
-      - stack name: MCP
-      - stack name: PostgreSQL
-      - stack name: Zod
-      - stack name: n8n
-      - stack name: Claude
-  - hidden: false
-    featured: true
-    hideStacks: false
-    image: ../../assets/landscape-placeholder-e1608289113759.png
-    title: Wedding Invitation
-    link: https://wedding-invitation-rust-alpha.vercel.app
-    body: >-
-      A personalised wedding invitation site where every guest gets their own
-      private link, and only valid links can view the invitation and RSVP.
-      Guests and RSVPs are stored in **Supabase**, and all the wording, dates,
-      venues and link-preview image are edited in the browser through an
-      embedded **Payload CMS** — no code changes needed. Animated with **GSAP**,
-      with a development-only theme switcher for previewing colour palettes,
-      fonts, headers and layouts.
-    stacks:
-      - stack name: NextJS
-      - stack name: TypeScript
-      - stack name: Supabase
-      - stack name: Payload CMS
-      - stack name: GSAP
-      - stack name: Vercel
-  - hidden: false
-    featured: true
-    hideStacks: false
-    image: ../../assets/landscape-placeholder-e1608289113759.png
     title: Resumint
     link: https://resumint-pi.vercel.app
     body: >-
@@ -437,10 +396,19 @@ projects:
     title: JFE Engineering
     link: https://jfem.com.my/
     body: >-
-      
-      A Shopify storefront built on a customized Liquid theme, extending an existing base theme architecture. Development was accelerated using Augment Code as an AI-assisted coding tool to modify theme templates, sections, and snippets. Customizations include tailored Liquid template logic, custom CSS/SCSS styling, and JavaScript enhancements integrated within Shopify's theme structure. The theme leverages Shopify's section schema for merchant-configurable components while maintaining compatibility with Shopify's Online Store 2.0 framework.
+      The corporate website for **JFE Engineering Malaysia**, an engineering and
+      construction company. It presents the company's project portfolio by
+      sector (energy, environment and general construction), along with its
+      history, QHSE commitments, events, news and careers pages.
+
+
+      As a frontend developer, I built the site with **GatsbyJS** and
+      TypeScript, styled it with SCSS, and connected it to **Netlify CMS** so
+      the team can publish projects, news and events without code changes,
+      with content queried through GraphQL.
     stacks:
       - stack name: ReactJS
+      - stack name: GatsbyJS
       - stack name: TypeScript
       - stack name: SCSS
       - stack name: Netlify CMS

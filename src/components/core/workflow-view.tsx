@@ -1,95 +1,19 @@
 import * as React from "react";
-import { graphql, useStaticQuery, withPrefix } from "gatsby";
-import ReactMarkdown from "react-markdown";
+import { graphql, useStaticQuery } from "gatsby";
+import { Check } from "lucide-react";
+import SectionDialog from "@/components/core/section-dialog";
+import { useWorkflowProgress } from "@/components/core/use-workflow-progress";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  Briefcase,
-  Check,
-  Code2,
-  FolderGit2,
-  LayoutGrid,
-  Mail,
-  MessageSquareQuote,
-  User,
-  X,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
-import Skills from "@/components/core/skills";
-import GithubCalendar from "@/components/core/github-calendar";
-import Certificates from "@/components/core/certificates";
-import Experiences from "@/components/core/experiences";
-import Projects from "@/components/core/projects";
-import Testimonials from "@/components/core/testimonials";
-import Footer from "@/components/core/footer";
-
-type NodeKey =
-  | "whoami"
-  | "about"
-  | "skills"
-  | "experiences"
-  | "projects"
-  | "certificates"
-  | "testimonials"
-  | "github"
-  | "hello";
-
-interface FlowNode {
-  key: NodeKey;
-  label: string;
-  command: string;
-  icon: LucideIcon;
-  iconColor: string;
-  x: number;
-  y: number;
-  trigger?: boolean;
-}
-
-const NODE_SIZE = 64;
-const CANVAS_WIDTH = 860;
-const CANVAS_HEIGHT = 520;
-
-// Order here is also the prev/next order inside the modal.
-const NODES: FlowNode[] = [
-  { key: "whoami", label: "whoami", command: "$ whoami", icon: Zap, iconColor: "#facc15", x: 30, y: 230, trigger: true },
-  { key: "about", label: "About", command: "$ cat about.md", icon: User, iconColor: "#93c5fd", x: 170, y: 230 },
-  { key: "skills", label: "Skills", command: "$ cat skills.md", icon: Code2, iconColor: "#93c5fd", x: 310, y: 230 },
-  { key: "experiences", label: "Experiences", command: "$ ls ./experiences/", icon: Briefcase, iconColor: "#c4b5fd", x: 470, y: 90 },
-  { key: "projects", label: "Projects", command: "$ ls ./projects/", icon: FolderGit2, iconColor: "#c4b5fd", x: 470, y: 230 },
-  { key: "certificates", label: "Certificates", command: "$ ls ./certificates/", icon: Award, iconColor: "#c4b5fd", x: 470, y: 370 },
-  { key: "testimonials", label: "Testimonials", command: "$ cat ./testimonials/", icon: MessageSquareQuote, iconColor: "#4ade80", x: 630, y: 90 },
-  { key: "github", label: "GitHub", command: "$ gh contribution-graph", icon: LayoutGrid, iconColor: "#4ade80", x: 630, y: 370 },
-  { key: "hello", label: "Say hello", command: "end of workflow", icon: Mail, iconColor: "#4ade80", x: 780, y: 230 },
-];
-
-const EDGES: [NodeKey, NodeKey][] = [
-  ["whoami", "about"],
-  ["about", "skills"],
-  ["skills", "experiences"],
-  ["skills", "projects"],
-  ["skills", "certificates"],
-  ["experiences", "testimonials"],
-  ["certificates", "github"],
-  ["testimonials", "hello"],
-  ["projects", "hello"],
-  ["github", "hello"],
-];
-
-// One parent per node: the path that lights up when a node is opened.
-const PARENT: Partial<Record<NodeKey, NodeKey>> = {
-  about: "whoami",
-  skills: "about",
-  experiences: "skills",
-  projects: "skills",
-  certificates: "skills",
-  testimonials: "experiences",
-  github: "certificates",
-  hello: "projects",
-};
-
-const nodeByKey = Object.fromEntries(NODES.map((n) => [n.key, n])) as Record<NodeKey, FlowNode>;
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  EDGES,
+  NODES,
+  NODE_SIZE,
+  edgeId,
+  litEdges,
+  nodeByKey,
+  type FlowNode,
+} from "@/lib/workflow-graph";
 
 function edgePath(from: FlowNode, to: FlowNode) {
   const x1 = from.x + NODE_SIZE;
@@ -97,16 +21,6 @@ function edgePath(from: FlowNode, to: FlowNode) {
   const x2 = to.x;
   const y2 = to.y + NODE_SIZE / 2;
   return `M${x1} ${y1} C${x1 + 40} ${y1}, ${x2 - 40} ${y2}, ${x2} ${y2}`;
-}
-
-function litEdges(selected: NodeKey | null) {
-  const lit = new Set<string>();
-  let key = selected;
-  while (key && PARENT[key]) {
-    lit.add(`${PARENT[key]}>${key}`);
-    key = PARENT[key]!;
-  }
-  return lit;
 }
 
 function WorkflowView() {
@@ -118,99 +32,15 @@ function WorkflowView() {
             name
             title
           }
-          overview {
-            body
-          }
-          socials {
-            title
-            link
-          }
         }
       }
     }
   `);
-  const frontmatter = data?.markdownRemark?.frontmatter;
-  const name = frontmatter?.about?.name;
-  const title = frontmatter?.about?.title;
-  const overview = frontmatter?.overview?.body;
-  const socials: { title: string; link: string }[] = frontmatter?.socials ?? [];
+  const name = data?.markdownRemark?.frontmatter?.about?.name;
+  const title = data?.markdownRemark?.frontmatter?.about?.title;
 
-  const dialogRef = React.useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = React.useState<NodeKey | null>(null);
-  const [seen, setSeen] = React.useState<Set<NodeKey>>(() => new Set());
-
-  const open = (key: NodeKey) => {
-    setSelected(key);
-    setSeen((prev) => new Set(prev).add(key));
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  };
-
-  const close = () => dialogRef.current?.close();
-
+  const { selected, seen, isOpen, open, close } = useWorkflowProgress();
   const lit = litEdges(selected);
-  const index = selected ? NODES.findIndex((n) => n.key === selected) : -1;
-  const prev = index > 0 ? NODES[index - 1] : null;
-  const next = index >= 0 && index < NODES.length - 1 ? NODES[index + 1] : null;
-  const current = selected ? nodeByKey[selected] : null;
-  const parent = selected ? PARENT[selected] : undefined;
-
-  const renderSection = (key: NodeKey) => {
-    switch (key) {
-      case "whoami":
-        return (
-          <div className="flex flex-col gap-2">
-            <p className="text-2xl font-bold text-primary m-0">{name}</p>
-            <p className="text-lg text-secondary m-0">{title}</p>
-            <a
-              href={withPrefix("/AaronJayMalabanan_Resume.pdf")}
-              download="AaronJayMalabanan_Resume.pdf"
-              className="text-primary hover:underline mt-2 inline-block"
-            >
-              Download résumé
-            </a>
-          </div>
-        );
-      case "about":
-        return (
-          <div className="flex flex-col gap-4 text-justify">
-            <ReactMarkdown>{overview}</ReactMarkdown>
-          </div>
-        );
-      case "skills":
-        return <Skills />;
-      case "experiences":
-        return <Experiences />;
-      case "projects":
-        return <Projects />;
-      case "certificates":
-        return <Certificates />;
-      case "testimonials":
-        return <Testimonials />;
-      case "github":
-        return <GithubCalendar />;
-      case "hello":
-        return (
-          <div className="flex flex-col gap-4">
-            <p className="m-0">Thanks for running the whole workflow. Want to build something together?</p>
-            <div className="flex flex-wrap gap-3">
-              {socials.map((s) => (
-                <a
-                  key={s.title}
-                  href={s.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2 rounded-md border border-primary text-primary hover:bg-accent transition-colors"
-                >
-                  {s.title}
-                </a>
-              ))}
-            </div>
-            <Footer />
-          </div>
-        );
-    }
-  };
 
   return (
     <div className="p-6 md:p-10">
@@ -250,7 +80,7 @@ function WorkflowView() {
           >
             {EDGES.map(([from, to]) => {
               const d = edgePath(nodeByKey[from], nodeByKey[to]);
-              const on = lit.has(`${from}>${to}`);
+              const on = lit.has(edgeId(from, to));
               return (
                 <g key={`${from}>${to}`}>
                   <path d={d} stroke="var(--border)" strokeWidth={2} fill="none" />
@@ -316,71 +146,7 @@ function WorkflowView() {
         </div>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) close();
-        }}
-        aria-labelledby="wf-dialog-title"
-        className="m-auto w-[min(1120px,92vw)] h-[min(680px,86vh)] p-0 rounded-xl border border-border bg-card text-foreground shadow-2xl backdrop:bg-black/70"
-      >
-        {current && (
-          <div className="flex h-full flex-col">
-            <div className="flex items-center gap-4 border-b border-border px-5 py-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border-[1.5px] border-primary bg-background">
-                <current.icon aria-hidden="true" size={18} strokeWidth={1.75} color={current.iconColor} />
-              </span>
-              <div>
-                <p className="text-muted-foreground text-xs m-0">{current.command}</p>
-                <h2 id="wf-dialog-title" className="text-lg font-semibold text-primary m-0">
-                  {current.label}
-                </h2>
-              </div>
-              <span className="ml-auto text-xs text-primary">● executed</span>
-              <button
-                type="button"
-                onClick={close}
-                aria-label="Close"
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-transparent text-muted-foreground hover:text-primary hover:border-primary transition-colors cursor-pointer"
-              >
-                <X aria-hidden="true" size={18} />
-              </button>
-            </div>
-
-            <div className="flex min-h-0 flex-1">
-              <aside className="w-40 shrink-0 border-r border-border px-4 py-5 text-xs text-muted-foreground">
-                <p className="tracking-wider m-0 mb-2">INPUT</p>
-                <p className="text-sm text-foreground m-0">
-                  {parent ? `from ${nodeByKey[parent].label}` : "trigger · page load"}
-                </p>
-              </aside>
-              <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">{renderSection(current.key)}</div>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-border px-5 py-3">
-              <button
-                type="button"
-                onClick={() => prev && open(prev.key)}
-                disabled={!prev}
-                className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-transparent font-[inherit] px-4 text-sm text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:text-foreground"
-              >
-                <ArrowLeft aria-hidden="true" size={14} /> {prev ? prev.label : "start"}
-              </button>
-              <span className="text-xs text-muted-foreground">
-                node {index + 1} of {NODES.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => next && open(next.key)}
-                disabled={!next}
-                className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-transparent font-[inherit] px-4 text-sm text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:text-foreground"
-              >
-                {next ? next.label : "end"} <ArrowRight aria-hidden="true" size={14} />
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
+      <SectionDialog selected={selected} isOpen={isOpen} onOpen={open} onClose={close} />
     </div>
   );
 }

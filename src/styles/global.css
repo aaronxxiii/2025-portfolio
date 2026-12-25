@@ -559,3 +559,17 @@ main {
   font-named-instance: 'Regular';
   src: url(../../static/fonts/InterVariable.woff2) format("woff2");
 }
+/* Workflow view: data moving along a lit connection */
+@keyframes wf-flow {
+  to {
+    stroke-dashoffset: -96;
+  }
+}
+.wf-wire {
+  animation: wf-flow 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-wire {
+    animation: none;
+  }
+}

@@ -203,6 +203,8 @@ skills:
       - skill_name: Claude API
       - skill_name: ChatGPT
       - skill_name: MCP Integration
+      - skill_name: AI Agents
+      - skill_name: Agentic Workflows
       - skill_name: Prompt Engineering
   - category: Other
     items:

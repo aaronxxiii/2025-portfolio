@@ -45,6 +45,13 @@ experiences:
           sell best. It automatically creates a FedEx return label for every
           box — replacing manual label creation and hand-entered tracking
           numbers — with a native iOS and Android client built in Expo.
+      - contribution: Turned stock transfers into a scan-and-submit flow for the
+          54 active stores using Purge App. Before rollout, staff created a
+          transfer in Brightpearl, selected each item by hand, boxed the
+          items, then created the FedEx label and typed in the shipping
+          details manually. Now they scan each garment's barcode and submit,
+          and the app creates the Brightpearl transfer and generates the FedEx
+          label automatically.
       - contribution: Engineered resilient error handling across n8n workflows —
           error output branching, failure notifications, idempotent corrections,
           and a reusable execution replay system for recovering failed

@@ -19,8 +19,8 @@ experiences:
       link: https://stateandliberty.com
     title: AI Automation Developer
     body: Full-stack engineer responsible for designing, building, and maintaining
-      the internal technology platform that powers retail operations across 53
-      stores and still counting. Sole developer bridging the gap between business
+      the internal technology platform that powers retail operations across 54
+      stores and still counting. Developer bridging the gap between business
       operations and engineering — translating manual, error-prone workflows
       into automated, data-driven systems.
     contributions:
@@ -30,7 +30,7 @@ experiences:
           internal applications. Ships via both shadcn registry and npm
           package with full CI/CD to GitHub Pages.
       - contribution: Designed and built an end-to-end RFID inventory reconciliation
-          system automating cycle count processing across 53 retail stores and counting,
+          system automating cycle count processing across 54 retail stores and counting,
           reducing per-store correction time from 30+ minutes to under 10
           seconds.
       - contribution: Architected and built the operations control plane for the n8n
@@ -45,8 +45,8 @@ experiences:
           sell best. It automatically creates a FedEx return label for every
           box — replacing manual label creation and hand-entered tracking
           numbers — with a native iOS and Android client built in Expo.
-      - contribution: Turned stock transfers into a scan-and-submit flow for the
-          54 active stores using Purge App. Before rollout, staff created a
+      - contribution: Turned the purging process and its stock transfers into a
+          scan-and-submit flow for the 54 active stores using Purge App. Before rollout, staff created a
           transfer in Brightpearl, selected each item by hand, boxed the
           items, then created the FedEx label and typed in the shipping
           details manually. Now they scan each garment's barcode and submit,
